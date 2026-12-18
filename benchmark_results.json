@@ -1,0 +1,586 @@
+{
+  "environment": {
+    "python": "3.8.8",
+    "platform": "Windows-10-10.0.26100-SP0",
+    "torch": "2.4.1+cu121",
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 2050",
+    "total_vram_gib": 4.0
+  },
+  "workload": {
+    "total_submitted_images": 88,
+    "unique_valid_images": 72,
+    "performance_only_unique_valid_images": 40,
+    "gpu_trials": 3,
+    "parallel_trials": 3,
+    "aggregation": "median across trials"
+  },
+  "full_workload_results": [
+    {
+      "strategy": "1. Sequential Baseline",
+      "optimizations": "Single thread; FP32; pageable RAM; synchronous H2D; default stream; no cache; inference_mode; no AMP",
+      "wall_time_ms": 1682.06,
+      "peak_vram_mb": 285.48,
+      "throughput_img_s": 42.8,
+      "inferred_images_last_trial": 80,
+      "fault_behavior": "No interference; duplicate recomputed (cache off); corrupt input rejected; real CUDA OOM (oversized allocator request) caught with CPU micro-batch fallback.",
+      "trial_times_ms": [
+        1682.06,
+        1723.79,
+        1645.42
+      ],
+      "trial_peaks_mb": [
+        285.48,
+        285.48,
+        285.48
+      ],
+      "task_results_last_trial": [
+        {
+          "task_id": "Realtime-High-1",
+          "priority": 1,
+          "batch_size": 8,
+          "strategy": "Sequential_CUDA_DefaultStream",
+          "status_code": "SUCCESS",
+          "error_flag": false,
+          "execution_time_ms": 61.02,
+          "cache_hit": false,
+          "message": "Completed cleanly on primary execution path."
+        },
+        {
+          "task_id": "Realtime-High-Duplicate",
+          "priority": 1,
+          "batch_size": 8,
+          "strategy": "Sequential_CUDA_DefaultStream",
+          "status_code": "SUCCESS",
+          "error_flag": false,
+          "execution_time_ms": 51.39,
+          "cache_hit": false,
+          "message": "Completed cleanly on primary execution path."
+        },
+        {
+          "task_id": "Corrupt-Input-Test",
+          "priority": 2,
+          "batch_size": 8,
+          "strategy": "Sequential_CUDA_DefaultStream",
+          "status_code": "INVALID_INPUT",
+          "error_flag": true,
+          "execution_time_ms": 5.44,
+          "cache_hit": false,
+          "message": "Corrupted input detected: tensor contains NaN or Inf values."
+        },
+        {
+          "task_id": "Standard-Med-1",
+          "priority": 2,
+          "batch_size": 16,
+          "strategy": "Sequential_CUDA_DefaultStream",
+          "status_code": "SUCCESS",
+          "error_flag": false,
+          "execution_time_ms": 105.28,
+          "cache_hit": false,
+          "message": "Completed cleanly on primary execution path."
+        },
+        {
+          "task_id": "Batch-Low-1",
+          "priority": 3,
+          "batch_size": 16,
+          "strategy": "Sequential_CUDA_DefaultStream",
+          "status_code": "SUCCESS",
+          "error_flag": false,
+          "execution_time_ms": 100.25,
+          "cache_hit": false,
+          "message": "Completed cleanly on primary execution path."
+        },
+        {
+          "task_id": "OOM-Recovery-Test",
+          "priority": 3,
+          "batch_size": 32,
+          "strategy": "Fallback_MicroBatch_CPU",
+          "status_code": "RECOVERED_FALLBACK",
+          "error_flag": true,
+          "execution_time_ms": 1313.39,
+          "cache_hit": false,
+          "message": "Recovered via micro-batch CPU fallback after error: CUDA out of memory. Tried to allocate 1024.00 GiB. GPU 0 has a total capacity of 4.00 GiB of which 3.06 GiB is free. Of the allocated memory 114.04 MiB is allocated by PyTorch, and 23.96 MiB is reserv"
+        }
+      ]
+    },
+    {
+      "strategy": "2. Concurrent FP32",
+      "optimizations": "3 threads; FP32; pinned RAM; priority CUDA streams; semaphore=2; SHA-256 cache; inference_mode; no AMP",
+      "wall_time_ms": 1549.85,
+      "peak_vram_mb": 339.01,
+      "throughput_img_s": 46.46,
+      "inferred_images_last_trial": 72,
+      "fault_behavior": "Duplicate served from cache via single-flight; corrupt input rejected; real CUDA OOM (oversized allocator request) caught with CPU micro-batch fallback.",
+      "trial_times_ms": [
+        1610.73,
+        1549.85,
+        1543.48
+      ],
+      "trial_peaks_mb": [
+        351.26,
+        329.82,
+        339.01
+      ],
+      "task_results_last_trial": [
+        {
+          "task_id": "Realtime-High-1",
+          "priority": 1,
+          "batch_size": 8,
+          "strategy": "Concurrent_Stream(AMP=False)",
+          "status_code": "SUCCESS",
+          "error_flag": false,
+          "execution_time_ms": 151.81,
+          "cache_hit": false,
+          "message": "Completed cleanly on primary execution path."
+        },
+        {
+          "task_id": "Realtime-High-Duplicate",
+          "priority": 1,
+          "batch_size": 8,
+          "strategy": "Concurrent_Cache_Hit",
+          "status_code": "SUCCESS",
+          "error_flag": false,
+          "execution_time_ms": 151.35,
+          "cache_hit": true,
+          "message": "Skipped redundant GPU kernel execution via memoization cache."
+        },
+        {
+          "task_id": "Corrupt-Input-Test",
+          "priority": 2,
+          "batch_size": 8,
+          "strategy": "Concurrent_CUDA_Streams",
+          "status_code": "INVALID_INPUT",
+          "error_flag": true,
+          "execution_time_ms": 12.98,
+          "cache_hit": false,
+          "message": "Corrupted input detected: tensor contains NaN or Inf values."
+        },
+        {
+          "task_id": "Standard-Med-1",
+          "priority": 2,
+          "batch_size": 16,
+          "strategy": "Concurrent_Stream(AMP=False)",
+          "status_code": "SUCCESS",
+          "error_flag": false,
+          "execution_time_ms": 164.92,
+          "cache_hit": false,
+          "message": "Completed cleanly on primary execution path."
+        },
+        {
+          "task_id": "Batch-Low-1",
+          "priority": 3,
+          "batch_size": 16,
+          "strategy": "Concurrent_Stream(AMP=False)",
+          "status_code": "SUCCESS",
+          "error_flag": false,
+          "execution_time_ms": 118.11,
+          "cache_hit": false,
+          "message": "Completed cleanly on primary execution path."
+        },
+        {
+          "task_id": "OOM-Recovery-Test",
+          "priority": 3,
+          "batch_size": 32,
+          "strategy": "Fallback_MicroBatch_CPU",
+          "status_code": "RECOVERED_FALLBACK",
+          "error_flag": true,
+          "execution_time_ms": 1377.47,
+          "cache_hit": false,
+          "message": "Recovered via micro-batch CPU fallback after error: CUDA out of memory. Tried to allocate 1024.00 GiB. GPU 0 has a total capacity of 4.00 GiB of which 2.89 GiB is free. Of the allocated memory 189.42 MiB is allocated by PyTorch, and 102.58 MiB is reser"
+        }
+      ]
+    },
+    {
+      "strategy": "3. Concurrent AMP FP16 + Cache",
+      "optimizations": "3 threads; AMP FP16; pinned RAM; priority CUDA streams; semaphore=2; SHA-256 cache; inference_mode",
+      "wall_time_ms": 1571.33,
+      "peak_vram_mb": 233.03,
+      "throughput_img_s": 45.82,
+      "inferred_images_last_trial": 72,
+      "fault_behavior": "Duplicate served from cache via single-flight; corrupt input rejected; real CUDA OOM (oversized allocator request) caught with CPU micro-batch fallback.",
+      "trial_times_ms": [
+        1664.81,
+        1475.79,
+        1571.33
+      ],
+      "trial_peaks_mb": [
+        233.03,
+        236.93,
+        233.03
+      ],
+      "task_results_last_trial": [
+        {
+          "task_id": "Realtime-High-1",
+          "priority": 1,
+          "batch_size": 8,
+          "strategy": "Concurrent_Stream(AMP=True)",
+          "status_code": "SUCCESS",
+          "error_flag": false,
+          "execution_time_ms": 96.88,
+          "cache_hit": false,
+          "message": "Completed cleanly on primary execution path."
+        },
+        {
+          "task_id": "Realtime-High-Duplicate",
+          "priority": 1,
+          "batch_size": 8,
+          "strategy": "Concurrent_Cache_Hit",
+          "status_code": "SUCCESS",
+          "error_flag": false,
+          "execution_time_ms": 96.51,
+          "cache_hit": true,
+          "message": "Skipped redundant GPU kernel execution via memoization cache."
+        },
+        {
+          "task_id": "Corrupt-Input-Test",
+          "priority": 2,
+          "batch_size": 8,
+          "strategy": "Concurrent_CUDA_Streams",
+          "status_code": "INVALID_INPUT",
+          "error_flag": true,
+          "execution_time_ms": 5.77,
+          "cache_hit": false,
+          "message": "Corrupted input detected: tensor contains NaN or Inf values."
+        },
+        {
+          "task_id": "Standard-Med-1",
+          "priority": 2,
+          "batch_size": 16,
+          "strategy": "Concurrent_Stream(AMP=True)",
+          "status_code": "SUCCESS",
+          "error_flag": false,
+          "execution_time_ms": 104.71,
+          "cache_hit": false,
+          "message": "Completed cleanly on primary execution path."
+        },
+        {
+          "task_id": "Batch-Low-1",
+          "priority": 3,
+          "batch_size": 16,
+          "strategy": "Concurrent_Stream(AMP=True)",
+          "status_code": "SUCCESS",
+          "error_flag": false,
+          "execution_time_ms": 111.93,
+          "cache_hit": false,
+          "message": "Completed cleanly on primary execution path."
+        },
+        {
+          "task_id": "OOM-Recovery-Test",
+          "priority": 3,
+          "batch_size": 32,
+          "strategy": "Fallback_MicroBatch_CPU",
+          "status_code": "RECOVERED_FALLBACK",
+          "error_flag": true,
+          "execution_time_ms": 1467.63,
+          "cache_hit": false,
+          "message": "Recovered via micro-batch CPU fallback after error: CUDA out of memory. Tried to allocate 1024.00 GiB. GPU 0 has a total capacity of 4.00 GiB of which 2.92 GiB is free. Of the allocated memory 184.90 MiB is allocated by PyTorch, and 67.10 MiB is reserv"
+        }
+      ]
+    },
+    {
+      "strategy": "Parallel (3 OS Processes on CPU)",
+      "optimizations": "FP32, ProcessPoolExecutor, 3 isolated address spaces; 3 x 24 images = 72",
+      "wall_time_ms": 7273.43,
+      "peak_vram_mb": 0.0,
+      "throughput_img_s": 9.9,
+      "inferred_images_last_trial": 72,
+      "fault_behavior": "Isolated processes without GIL contention; includes process spawn/import overhead; fault injection not applied to CPU run.",
+      "trial_times_ms": [
+        7051.55,
+        7273.43,
+        7291.09
+      ],
+      "trial_peaks_mb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "task_results_last_trial": [
+        {
+          "task_id": "Proc-Task-1",
+          "priority": 1,
+          "batch_size": 24,
+          "strategy": "Parallel_Multiprocessing_CPU",
+          "status_code": "SUCCESS",
+          "error_flag": false,
+          "execution_time_ms": 3460.91,
+          "cache_hit": false,
+          "message": "Executed in isolated OS process across multi-core CPU."
+        },
+        {
+          "task_id": "Proc-Task-2",
+          "priority": 2,
+          "batch_size": 24,
+          "strategy": "Parallel_Multiprocessing_CPU",
+          "status_code": "SUCCESS",
+          "error_flag": false,
+          "execution_time_ms": 3484.86,
+          "cache_hit": false,
+          "message": "Executed in isolated OS process across multi-core CPU."
+        },
+        {
+          "task_id": "Proc-Task-3",
+          "priority": 2,
+          "batch_size": 24,
+          "strategy": "Parallel_Multiprocessing_CPU",
+          "status_code": "SUCCESS",
+          "error_flag": false,
+          "execution_time_ms": 3432.32,
+          "cache_hit": false,
+          "message": "Executed in isolated OS process across multi-core CPU."
+        }
+      ]
+    }
+  ],
+  "performance_only_results": [
+    {
+      "strategy": "1. Sequential Baseline",
+      "optimizations": "Single thread; FP32; pageable RAM; synchronous H2D; default stream; no cache; inference_mode; no AMP",
+      "wall_time_ms": 327.8,
+      "peak_vram_mb": 285.48,
+      "throughput_img_s": 122.03,
+      "inferred_images_last_trial": 48,
+      "fault_behavior": "No interference; duplicate recomputed (cache off); no corrupt/OOM tasks in this subset.",
+      "trial_times_ms": [
+        327.8,
+        328.21,
+        327.73
+      ],
+      "trial_peaks_mb": [
+        285.48,
+        285.48,
+        285.48
+      ],
+      "task_results_last_trial": [
+        {
+          "task_id": "Realtime-High-1",
+          "priority": 1,
+          "batch_size": 8,
+          "strategy": "Sequential_CUDA_DefaultStream",
+          "status_code": "SUCCESS",
+          "error_flag": false,
+          "execution_time_ms": 62.16,
+          "cache_hit": false,
+          "message": "Completed cleanly on primary execution path."
+        },
+        {
+          "task_id": "Realtime-High-Duplicate",
+          "priority": 1,
+          "batch_size": 8,
+          "strategy": "Sequential_CUDA_DefaultStream",
+          "status_code": "SUCCESS",
+          "error_flag": false,
+          "execution_time_ms": 51.4,
+          "cache_hit": false,
+          "message": "Completed cleanly on primary execution path."
+        },
+        {
+          "task_id": "Standard-Med-1",
+          "priority": 2,
+          "batch_size": 16,
+          "strategy": "Sequential_CUDA_DefaultStream",
+          "status_code": "SUCCESS",
+          "error_flag": false,
+          "execution_time_ms": 105.24,
+          "cache_hit": false,
+          "message": "Completed cleanly on primary execution path."
+        },
+        {
+          "task_id": "Batch-Low-1",
+          "priority": 3,
+          "batch_size": 16,
+          "strategy": "Sequential_CUDA_DefaultStream",
+          "status_code": "SUCCESS",
+          "error_flag": false,
+          "execution_time_ms": 100.25,
+          "cache_hit": false,
+          "message": "Completed cleanly on primary execution path."
+        }
+      ]
+    },
+    {
+      "strategy": "2. Concurrent FP32",
+      "optimizations": "3 threads; FP32; pinned RAM; priority CUDA streams; semaphore=2; SHA-256 cache; inference_mode; no AMP",
+      "wall_time_ms": 263.97,
+      "peak_vram_mb": 339.01,
+      "throughput_img_s": 151.53,
+      "inferred_images_last_trial": 40,
+      "fault_behavior": "Duplicate served from cache via single-flight; no corrupt/OOM tasks in this subset.",
+      "trial_times_ms": [
+        263.97,
+        265.35,
+        260.85
+      ],
+      "trial_peaks_mb": [
+        339.01,
+        339.01,
+        332.88
+      ],
+      "task_results_last_trial": [
+        {
+          "task_id": "Realtime-High-1",
+          "priority": 1,
+          "batch_size": 8,
+          "strategy": "Concurrent_Stream(AMP=False)",
+          "status_code": "SUCCESS",
+          "error_flag": false,
+          "execution_time_ms": 146.17,
+          "cache_hit": false,
+          "message": "Completed cleanly on primary execution path."
+        },
+        {
+          "task_id": "Realtime-High-Duplicate",
+          "priority": 1,
+          "batch_size": 8,
+          "strategy": "Concurrent_Cache_Hit",
+          "status_code": "SUCCESS",
+          "error_flag": false,
+          "execution_time_ms": 145.74,
+          "cache_hit": true,
+          "message": "Skipped redundant GPU kernel execution via memoization cache."
+        },
+        {
+          "task_id": "Standard-Med-1",
+          "priority": 2,
+          "batch_size": 16,
+          "strategy": "Concurrent_Stream(AMP=False)",
+          "status_code": "SUCCESS",
+          "error_flag": false,
+          "execution_time_ms": 165.15,
+          "cache_hit": false,
+          "message": "Completed cleanly on primary execution path."
+        },
+        {
+          "task_id": "Batch-Low-1",
+          "priority": 3,
+          "batch_size": 16,
+          "strategy": "Concurrent_Stream(AMP=False)",
+          "status_code": "SUCCESS",
+          "error_flag": false,
+          "execution_time_ms": 113.72,
+          "cache_hit": false,
+          "message": "Completed cleanly on primary execution path."
+        }
+      ]
+    },
+    {
+      "strategy": "3. Concurrent AMP FP16 + Cache",
+      "optimizations": "3 threads; AMP FP16; pinned RAM; priority CUDA streams; semaphore=2; SHA-256 cache; inference_mode",
+      "wall_time_ms": 166.46,
+      "peak_vram_mb": 236.22,
+      "throughput_img_s": 240.3,
+      "inferred_images_last_trial": 40,
+      "fault_behavior": "Duplicate served from cache via single-flight; no corrupt/OOM tasks in this subset.",
+      "trial_times_ms": [
+        167.24,
+        166.46,
+        163.67
+      ],
+      "trial_peaks_mb": [
+        236.22,
+        236.03,
+        245.81
+      ],
+      "task_results_last_trial": [
+        {
+          "task_id": "Realtime-High-1",
+          "priority": 1,
+          "batch_size": 8,
+          "strategy": "Concurrent_Cache_Hit",
+          "status_code": "SUCCESS",
+          "error_flag": false,
+          "execution_time_ms": 93.94,
+          "cache_hit": true,
+          "message": "Skipped redundant GPU kernel execution via memoization cache."
+        },
+        {
+          "task_id": "Realtime-High-Duplicate",
+          "priority": 1,
+          "batch_size": 8,
+          "strategy": "Concurrent_Stream(AMP=True)",
+          "status_code": "SUCCESS",
+          "error_flag": false,
+          "execution_time_ms": 93.38,
+          "cache_hit": false,
+          "message": "Completed cleanly on primary execution path."
+        },
+        {
+          "task_id": "Standard-Med-1",
+          "priority": 2,
+          "batch_size": 16,
+          "strategy": "Concurrent_Stream(AMP=True)",
+          "status_code": "SUCCESS",
+          "error_flag": false,
+          "execution_time_ms": 114.95,
+          "cache_hit": false,
+          "message": "Completed cleanly on primary execution path."
+        },
+        {
+          "task_id": "Batch-Low-1",
+          "priority": 3,
+          "batch_size": 16,
+          "strategy": "Concurrent_Stream(AMP=True)",
+          "status_code": "SUCCESS",
+          "error_flag": false,
+          "execution_time_ms": 68.88,
+          "cache_hit": false,
+          "message": "Completed cleanly on primary execution path."
+        }
+      ]
+    },
+    {
+      "strategy": "Parallel (3 OS Processes on CPU)",
+      "optimizations": "FP32, ProcessPoolExecutor, 3 isolated address spaces; 3 tasks = 16 + 16 + 8 = 40 images",
+      "wall_time_ms": 5725.9,
+      "peak_vram_mb": 0.0,
+      "throughput_img_s": 6.99,
+      "inferred_images_last_trial": 40,
+      "fault_behavior": "Isolated processes without GIL contention; includes process spawn/import overhead; fault injection not applied to CPU run.",
+      "trial_times_ms": [
+        5677.55,
+        5881.68,
+        5725.9
+      ],
+      "trial_peaks_mb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "task_results_last_trial": [
+        {
+          "task_id": "Proc-Perf-1",
+          "priority": 1,
+          "batch_size": 16,
+          "strategy": "Parallel_Multiprocessing_CPU",
+          "status_code": "SUCCESS",
+          "error_flag": false,
+          "execution_time_ms": 1987.3,
+          "cache_hit": false,
+          "message": "Executed in isolated OS process across multi-core CPU."
+        },
+        {
+          "task_id": "Proc-Perf-2",
+          "priority": 2,
+          "batch_size": 16,
+          "strategy": "Parallel_Multiprocessing_CPU",
+          "status_code": "SUCCESS",
+          "error_flag": false,
+          "execution_time_ms": 1971.76,
+          "cache_hit": false,
+          "message": "Executed in isolated OS process across multi-core CPU."
+        },
+        {
+          "task_id": "Proc-Perf-3",
+          "priority": 2,
+          "batch_size": 8,
+          "strategy": "Parallel_Multiprocessing_CPU",
+          "status_code": "SUCCESS",
+          "error_flag": false,
+          "execution_time_ms": 1261.92,
+          "cache_hit": false,
+          "message": "Executed in isolated OS process across multi-core CPU."
+        }
+      ]
+    }
+  ]
+}
